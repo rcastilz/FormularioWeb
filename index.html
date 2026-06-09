@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PGRG | Dashboard de Gestión</title>
+    <meta name="description" content="Dashboard de gestión para carga de información de Flujo Caudal, Riesgo Corporativo y Pozos.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="ri-dashboard-3-fill"></i>
+                </div>
+                <h2>PGRG</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-title">MENÚ PRINCIPAL</div>
+                <a href="#" class="nav-link active" data-target="home">
+                    <i class="ri-home-4-line"></i>
+                    <span>Accesos Directos</span>
+                </a>
+                <a href="#" class="nav-link" data-target="list-flujo-caudal">
+                    <i class="ri-water-flash-line"></i>
+                    <span>Flujo Caudal</span>
+                </a>
+                <a href="#" class="nav-link" data-target="list-pozos">
+                    <i class="ri-drop-line"></i>
+                    <span>Pozos</span>
+                </a>
+                <a href="#" class="nav-link" data-target="list-riesgo-corporativo">
+                    <i class="ri-shield-cross-line"></i>
+                    <span>Riesgo Corporativo</span>
+                </a>
+                
+                <div class="nav-title" style="margin-top: 24px;" id="nav-system-title">SISTEMA</div>
+                <a href="#" class="nav-link" data-target="config" id="nav-config">
+                    <i class="ri-settings-4-line"></i>
+                    <span>Configuración</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-left">
+                    <button class="toggle-btn" id="toggle-sidebar">
+                        <i class="ri-menu-2-line"></i>
+                    </button>
+                    <div class="breadcrumb">
+                        <span id="breadcrumb-parent" class="text-muted">Inicio</span>
+                        <i class="ri-arrow-right-s-line separator" id="breadcrumb-separator"></i>
+                        <span id="current-page-title" class="current">Accesos Directos</span>
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <button class="icon-btn">
+                        <i class="ri-notification-3-line"></i>
+                        <span class="badge"></span>
+                    </button>
+                    <div class="user-profile">
+                        <div class="avatar" style="background-color: var(--sidebar-bg);">AD</div>
+                        <div class="user-info">
+                            <span class="user-name">Administrador</span>
+                            <select id="role-selector" style="font-size: 11px; padding: 2px; border: none; background: transparent; color: var(--primary-color); outline: none; cursor: pointer; font-weight: 600;">
+                                <option value="admin">Rol: Admin</option>
+                                <option value="user">Rol: Usuario</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="content-area">
+                <header class="content-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div>
+                        <h1 id="content-heading">Accesos Directos</h1>
+                        <p id="content-subheading">Bienvenido al panel principal de gestión.</p>
+                    </div>
+                    <div id="header-actions">
+                        <!-- Dynamic buttons like (+) Nuevo Registro will go here -->
+                    </div>
+                </header>
+
+                <div class="form-wrapper glass-panel">
+                    <div id="form-container">
+                        <!-- Forms will be loaded dynamically here -->
+                        <div class="loader">
+                            <i class="ri-loader-4-line spin"></i> Cargando formulario...
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="app-footer">
+                <p>&copy; 2026 Plataforma PGRG. Todos los derechos reservados.</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
