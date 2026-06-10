@@ -12,7 +12,7 @@ export default function PozosPage() {
   const [catalogo, setCatalogo] = useState<any[]>([]);
   const [divisionesDB, setDivisionesDB] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   const [selectedRecord, setSelectedRecord] = useState<any | null>(null);
   const [editingRecord, setEditingRecord] = useState<any | null>(null);
   const [creating, setCreating] = useState(false);
@@ -20,10 +20,10 @@ export default function PozosPage() {
   const [filterFecha, setFilterFecha] = useState('');
   const [filterPeriodo, setFilterPeriodo] = useState('');
   const [filterDivision, setFilterDivision] = useState('');
-  
+
   const formatDatetime = (d: Date) => {
-      const pad = (n: number) => n.toString().padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   };
 
   const initialFormState = {
@@ -46,8 +46,8 @@ export default function PozosPage() {
 
   const fetchData = () => {
     setLoading(true);
-    const query = (user.rol !== 'Administrador' && user.division !== 'CM') 
-      ? `?division=${user.division}` 
+    const query = (user.rol !== 'Administrador' && user.division !== 'CM')
+      ? `?division=${user.division}`
       : '';
     api.get(`/pozos${query}`)
       .then(res => setData(res.data))
@@ -56,9 +56,9 @@ export default function PozosPage() {
   };
 
   const fetchCatalogo = () => {
-      api.get('/catalogo-pozos')
-        .then(res => setCatalogo(res.data))
-        .catch(err => console.error("Error al cargar catalogo", err));
+    api.get('/catalogo-pozos')
+      .then(res => setCatalogo(res.data))
+      .catch(err => console.error("Error al cargar catalogo", err));
   };
 
   const handleDelete = async (id: string) => {
@@ -138,7 +138,7 @@ export default function PozosPage() {
         return `"${(val || '').toString().replace(/"/g, '""')}"`;
       }).join(';'))
     ].join('\n');
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -225,7 +225,7 @@ export default function PozosPage() {
                         <td className="p-3 border-r border-slate-100">{row.fecha ? new Date(row.fecha).toLocaleString() : ''}</td>
                         <td className="p-3 border-r border-slate-100">{formatNumberString(row.nivel, true)}</td>
                         <td className="p-3 border-r border-slate-100">{formatNumberString(row.nivel_freat, true)}</td>
-                        
+
                         <td className="p-3 whitespace-nowrap flex items-center justify-center gap-1.5">
                           <button onClick={() => setSelectedRecord(row)} className="w-6 h-6 flex items-center justify-center rounded border border-slate-300 text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors" title="Ver Detalles">
                             <i className="ri-eye-line text-xs"></i>
@@ -261,7 +261,7 @@ export default function PozosPage() {
                 <i className="ri-close-line text-2xl"></i>
               </button>
             </div>
-            
+
             <div className="p-6 space-y-4 text-sm">
               <div className="bg-slate-50 p-4 rounded-lg">
                 <ul className="text-slate-700 space-y-2">
@@ -274,7 +274,7 @@ export default function PozosPage() {
                 </ul>
               </div>
             </div>
-            
+
             <div className="p-6 border-t border-slate-100 flex justify-end">
               <button onClick={() => setSelectedRecord(null)} className="px-6 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800">
                 Cerrar
@@ -287,8 +287,8 @@ export default function PozosPage() {
       {/* Form Modal (Create & Edit) */}
       {(creating || editingRecord) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center p-6 border-b border-slate-100 sticky top-0 bg-white z-10">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-[95vw] xl:max-w-[1400px] max-h-[95vh] overflow-hidden flex flex-col">
+            <div className="flex justify-between items-center p-6 border-b border-slate-100 sticky top-0 bg-white z-10 shrink-0">
               <h2 className="text-xl font-bold text-slate-800">
                 {creating ? 'Nuevo Registro: Pozos' : `Editar Registro #${editingRecord.id}`}
               </h2>
@@ -296,110 +296,154 @@ export default function PozosPage() {
                 <i className="ri-close-line text-2xl"></i>
               </button>
             </div>
-            
-            <form onSubmit={handleSubmit} className="p-8 space-y-8 text-sm">
-              <section>
-                <h2 className="text-base font-bold text-orange-500 mb-5 border-b border-orange-400 pb-2">1- Información General</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+
+            <div className="flex-1 overflow-y-auto p-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+
+                {/* Columna Izquierda: Formulario */}
+                <form onSubmit={handleSubmit} className="lg:col-span-5 space-y-8 text-sm flex flex-col justify-between h-full">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">División</label>
-                    <select 
-                      name="division" 
-                      value={formData.division} 
-                      onChange={handleFormChange} 
-                      required 
-                      disabled={user.rol === 'Editor'}
-                      className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500 disabled:bg-slate-100 disabled:text-slate-500" 
-                    >
-                      <option value="">Seleccione División...</option>
-                      {divisionesDB.map(d => <option key={d.id} value={d.codigo}>{d.codigo} - {d.nombre}</option>)}
-                    </select>
+                    <section>
+                      <h2 className="text-base font-bold text-orange-500 mb-5 border-b border-orange-400 pb-2">1- Información General</h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1.5">División</label>
+                          <select
+                            name="division"
+                            value={formData.division}
+                            onChange={handleFormChange}
+                            required
+                            disabled={user.rol === 'Editor'}
+                            className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500 disabled:bg-slate-100 disabled:text-slate-500"
+                          >
+                            <option value="">Seleccione División...</option>
+                            {divisionesDB.map(d => <option key={d.id} value={d.codigo}>{d.codigo} - {d.nombre}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1.5">Número Pozo</label>
+                          <select
+                            name="numero_pozo"
+                            value={formData.numero_pozo}
+                            onChange={handleFormChange}
+                            required
+                            className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500 appearance-none"
+                          >
+                            <option value="" disabled>Seleccione el pozo</option>
+                            {catalogo.filter(p => p.codigo_division === formData.division).map(p => (
+                              <option key={p.id} value={p.numero_pozo}>{p.numero_pozo}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1.5">Periodo</label>
+                          <input type="text" name="periodo" value={formData.periodo} onChange={handleFormChange} required placeholder="Ej. abril-2026" className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1.5">Fecha</label>
+                          <input type="datetime-local" name="fecha" value={formData.fecha} onChange={handleFormChange} required className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Box with Static Info */}
+                    {currentPozoInfo && (
+                      <section className="mt-8">
+                        <h2 className="text-base font-bold text-orange-500 mb-5 border-b border-orange-400 pb-2">Datos del Pozo</h2>
+                        <div className="bg-slate-50 border border-slate-200 rounded-lg overflow-hidden">
+                          <table className="w-full text-center text-[11px] xl:text-xs">
+                            <tbody>
+                              <tr className="bg-slate-200 text-slate-700">
+                                <td className="font-bold p-2 border-r border-b border-slate-300 w-1/4">N° POZO</td>
+                                <td className="font-bold p-2 border-r border-b border-slate-300 w-1/4">NORTE</td>
+                                <td className="font-bold p-2 border-r border-b border-slate-300 w-1/4">ESTE</td>
+                                <td className="font-bold p-2 border-b border-slate-300 w-1/4">COLLAR</td>
+                              </tr>
+                              <tr className="text-slate-600">
+                                <td className="font-bold p-2 border-r border-b border-slate-200 text-orange-600 text-sm" rowSpan={3}>{currentPozoInfo.numero_pozo}</td>
+                                <td className="p-2 border-r border-b border-slate-200">{formatNumberString(currentPozoInfo.norte, true)}</td>
+                                <td className="p-2 border-r border-b border-slate-200">{formatNumberString(currentPozoInfo.este, true)}</td>
+                                <td className="p-2 border-b border-slate-200">{formatNumberString(currentPozoInfo.collar, true)}</td>
+                              </tr>
+                              <tr className="bg-slate-200 text-slate-700">
+                                <td className="font-bold p-2 border-r border-b border-slate-300">UBICACIÓN</td>
+                                <td className="font-bold p-2 border-r border-b border-slate-300">PROFUNDIDAD</td>
+                                <td className="font-bold p-2 border-b border-slate-300">PROFUNDIDAD PVC</td>
+                              </tr>
+                              <tr className="text-slate-600">
+                                <td className="p-2 border-r border-slate-200">{currentPozoInfo.ubicacion}</td>
+                                <td className="p-2 border-r border-slate-200">{formatNumberString(currentPozoInfo.profundidad, true)}</td>
+                                <td className="p-2 border-slate-200">{formatNumberString(currentPozoInfo.profundidad_pvc, true)}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </section>
+                    )}
+
+                    {/* Mediciones */}
+                    <section className="mt-8">
+                      <h2 className="text-base font-bold text-orange-500 mb-5 border-b border-orange-400 pb-2">2- Mediciones</h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1.5">Nivel</label>
+                          <input type="text" name="nivel" value={formData.nivel} onChange={handleFormChange} required placeholder="level" className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1.5">Nivel Freat</label>
+                          <input type="text" name="nivel_freat" value={formData.nivel_freat} onChange={handleFormChange} required placeholder="freat_level" className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
+                        </div>
+                      </div>
+                    </section>
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Número Pozo</label>
-                    <select 
-                      name="numero_pozo" 
-                      value={formData.numero_pozo} 
-                      onChange={handleFormChange} 
-                      required 
-                      className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500 appearance-none"
-                    >
-                      <option value="" disabled>Seleccione el pozo</option>
-                      {catalogo.filter(p => p.codigo_division === formData.division).map(p => (
-                        <option key={p.id} value={p.numero_pozo}>{p.numero_pozo}</option>
-                      ))}
-                    </select>
+
+                  <div className="pt-6 flex justify-end gap-3 border-t border-slate-100 mt-8">
+                    <button type="button" onClick={() => { setCreating(false); setEditingRecord(null); }} className="px-6 py-2 bg-slate-100 text-slate-700 rounded-full font-medium hover:bg-slate-200">
+                      Cancelar
+                    </button>
+                    <button type="submit" disabled={saving} className="px-6 py-2 bg-orange-500 text-white rounded-full font-medium hover:bg-orange-600 disabled:opacity-50">
+                      {saving ? 'Guardando...' : (creating ? 'Guardar Registro' : 'Actualizar Registro')}
+                    </button>
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Periodo</label>
-                    <input type="text" name="periodo" value={formData.periodo} onChange={handleFormChange} required placeholder="Ej. abril-2026" className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
+                </form>
+
+                {/* Columna Derecha: Imagen del Pozo */}
+                <div className="hidden lg:flex lg:col-span-7 flex-col relative border-l border-orange-200 pl-12 min-h-[600px]">
+                  <div className="mb-4">
+                    <h3 className="text-base font-bold text-slate-900 uppercase">DISEÑO DE POZO CONTROL ABIERTO EN MINA</h3>
+                    <p className="text-base font-bold text-orange-500">{formData.numero_pozo || 'SELECCIONE POZO'}</p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Fecha</label>
-                    <input type="datetime-local" name="fecha" value={formData.fecha} onChange={handleFormChange} required className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
+                  <div className="relative flex-1 w-full bg-white flex items-center justify-center overflow-hidden pt-4">
+                    {currentPozoInfo ? (
+                      <div className="relative w-full h-full flex justify-center transform scale-[1.1] xl:scale-[1.25] 2xl:scale-[1.4] origin-top -translate-y-[35%] translate-x-[5%]">
+                        <img src="/pozo_schema.png" alt="Diseño de Pozo" className="w-auto h-full max-h-[800px] object-contain" />
+
+                        {/* Profundidad PVC */}
+                        <div className="absolute font-bold text-[9px] text-slate-800 bg-white/80 px-1 py-0.5 backdrop-blur-sm rounded shadow-sm" style={{ top: '48.5%', left: '38%' }}>
+                          {formatNumberString(parseFloat(currentPozoInfo.profundidad_pvc?.toString().replace(',', '.') || '0'), true)}
+                        </div>
+
+                        {/* Profundidad - PVC */}
+                        <div className="absolute font-bold text-[9px] text-slate-800 bg-white/80 px-1 py-0.5 backdrop-blur-sm rounded shadow-sm" style={{ top: '60.5%', left: '38%' }}>
+                          {formatNumberString(parseFloat(currentPozoInfo.profundidad?.toString().replace(',', '.') || '0') - parseFloat(currentPozoInfo.profundidad_pvc?.toString().replace(',', '.') || '0'), true)}
+                        </div>
+
+                        {/* Profundidad Total */}
+                        <div className="absolute font-bold text-[9px] text-slate-800 bg-white/80 px-1 py-0.5 backdrop-blur-sm rounded shadow-sm" style={{ bottom: '20.5%', left: '38%' }}>
+                          {formatNumberString(parseFloat(currentPozoInfo.profundidad?.toString().replace(',', '.') || '0'), true)}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center text-slate-400 flex flex-col items-center">
+                        <i className="ri-image-line text-7xl mb-4 block"></i>
+                        <p className="text-lg">Seleccione un pozo para visualizar el esquema a gran escala.</p>
+                      </div>
+                    )}
                   </div>
                 </div>
-              </section>
 
-              {/* Box with Static Info */}
-              {currentPozoInfo && (
-                <section>
-                  <h2 className="text-base font-bold text-orange-500 mb-5 border-b border-orange-400 pb-2">Datos del Pozo</h2>
-                  <div className="bg-slate-50 border border-slate-200 rounded-lg overflow-hidden">
-                    <table className="w-full text-center text-xs">
-                      <tbody>
-                        <tr className="bg-slate-200 text-slate-700">
-                          <td className="font-bold p-2 border-r border-b border-slate-300 w-1/4">N° POZO</td>
-                          <td className="font-bold p-2 border-r border-b border-slate-300 w-1/4">NORTE</td>
-                          <td className="font-bold p-2 border-r border-b border-slate-300 w-1/4">ESTE</td>
-                          <td className="font-bold p-2 border-b border-slate-300 w-1/4">COLLAR</td>
-                        </tr>
-                        <tr className="text-slate-600">
-                          <td className="font-bold p-2 border-r border-b border-slate-200 text-orange-600 text-sm" rowSpan={3}>{currentPozoInfo.numero_pozo}</td>
-                          <td className="p-2 border-r border-b border-slate-200">{currentPozoInfo.norte}</td>
-                          <td className="p-2 border-r border-b border-slate-200">{currentPozoInfo.este}</td>
-                          <td className="p-2 border-b border-slate-200">{currentPozoInfo.collar}</td>
-                        </tr>
-                        <tr className="bg-slate-200 text-slate-700">
-                          <td className="font-bold p-2 border-r border-b border-slate-300">UBICACIÓN</td>
-                          <td className="font-bold p-2 border-r border-b border-slate-300">PROFUNDIDAD</td>
-                          <td className="font-bold p-2 border-b border-slate-300">PROFUNDIDAD PVC</td>
-                        </tr>
-                        <tr className="text-slate-600">
-                          <td className="p-2 border-r border-slate-200">{currentPozoInfo.ubicacion}</td>
-                          <td className="p-2 border-r border-slate-200">{currentPozoInfo.profundidad}</td>
-                          <td className="p-2 border-slate-200">{currentPozoInfo.profundidad_pvc}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              )}
-
-              {/* Mediciones */}
-              <section>
-                <h2 className="text-base font-bold text-orange-500 mb-5 border-b border-orange-400 pb-2">2- Mediciones</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Nivel</label>
-                    <input type="text" name="nivel" value={formData.nivel} onChange={handleFormChange} required placeholder="level" className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Nivel Freat</label>
-                    <input type="text" name="nivel_freat" value={formData.nivel_freat} onChange={handleFormChange} required placeholder="freat_level" className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
-                  </div>
-                </div>
-              </section>
-
-              <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
-                <button type="button" onClick={() => { setCreating(false); setEditingRecord(null); }} className="px-6 py-2 bg-slate-100 text-slate-700 rounded-full font-medium hover:bg-slate-200">
-                  Cancelar
-                </button>
-                <button type="submit" disabled={saving} className="px-6 py-2 bg-orange-500 text-white rounded-full font-medium hover:bg-orange-600 disabled:opacity-50">
-                  {saving ? 'Guardando...' : (creating ? 'Guardar Registro' : 'Actualizar Registro')}
-                </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       )}
