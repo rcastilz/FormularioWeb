@@ -5,6 +5,9 @@ export class CatalogoPozo {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column({ default: '' })
+  codigo_division: string;
+
   @Column()
   numero_pozo: string;
 
@@ -21,11 +24,8 @@ export class CatalogoPozo {
   ubicacion: string;
 
   @Column({ default: '' })
-  profundidad_1: string;
+  profundidad: string;
 
   @Column({ default: '' })
-  profundidad_2: string;
-
-  @Column({ default: '' })
-  material: string;
+  profundidad_pvc: string;
 }

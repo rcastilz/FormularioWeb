@@ -13,6 +13,8 @@ import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './ai/ai.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { CatalogoPozosModule } from './catalogo-pozos/catalogo-pozos.module';
+import { DivisionesModule } from './divisiones/divisiones.module';
+import { CatalogoSondasModule } from './catalogo-sondas/catalogo-sondas.module';
 
 @Module({
   imports: [
@@ -29,7 +31,7 @@ import { CatalogoPozosModule } from './catalogo-pozos/catalogo-pozos.module';
       autoLoadEntities: true,
       synchronize: true, // Auto-create schema for development
     }),
-    UsuariosModule, FasesModule, SectoresModule, FlujoCaudalModule, PozosModule, RiesgoCorporativoModule, AuthModule, AiModule, WebhooksModule, CatalogoPozosModule],
+    UsuariosModule, FasesModule, SectoresModule, FlujoCaudalModule, PozosModule, RiesgoCorporativoModule, AuthModule, AiModule, WebhooksModule, CatalogoPozosModule, DivisionesModule, CatalogoSondasModule],
   controllers: [AppController],
   providers: [AppService],
 })

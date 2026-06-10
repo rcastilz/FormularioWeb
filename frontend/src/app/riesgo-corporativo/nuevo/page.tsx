@@ -42,6 +42,11 @@ export default function NuevoRiesgoCorporativoPage() {
 
   const [fases, setFases] = useState<any[]>([]);
   const [sectores, setSectores] = useState<any[]>([]);
+  const [divisionesDB, setDivisionesDB] = useState<any[]>([]);
+
+  useEffect(() => {
+    api.get('/divisiones').then(res => setDivisionesDB(res.data)).catch(console.error);
+  }, []);
 
   const [formData, setFormData] = useState({
     division: user.rol === 'Editor' ? user.division : '',
@@ -76,12 +81,19 @@ export default function NuevoRiesgoCorporativoPage() {
     if (formData.division) {
       const query = `?division=${formData.division}`;
       api.get(`/fases${query}`).then(res => setFases(res.data)).catch(console.error);
-      api.get(`/sectores${query}`).then(res => setSectores(res.data)).catch(console.error);
     } else {
       setFases([]);
-      setSectores([]);
     }
   }, [formData.division]);
+
+  useEffect(() => {
+    if (formData.division && formData.fase) {
+      const query = `?division=${formData.division}&fase=${formData.fase}`;
+      api.get(`/sectores${query}`).then(res => setSectores(res.data)).catch(console.error);
+    } else {
+      setSectores([]);
+    }
+  }, [formData.division, formData.fase]);
 
 
 
@@ -122,7 +134,12 @@ export default function NuevoRiesgoCorporativoPage() {
         ...(name === 'produjo_desprendimiento' && !checked ? { toneladas: '' } : {})
       }));
     } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
+      setFormData(prev => ({ 
+        ...prev, 
+        [name]: value,
+        ...(name === 'division' ? { fase: '', sector: '' } : {}),
+        ...(name === 'fase' ? { sector: '' } : {})
+      }));
     }
   };
 

@@ -10,4 +10,7 @@ export class Sectore {
 
   @Column({ nullable: true })
   division: string;
+
+  @Column({ nullable: true })
+  fase: string;
 }

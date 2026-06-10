@@ -13,8 +13,8 @@ export class SectoresController {
   }
 
   @Get()
-  findAll(@Query('division') division?: string) {
-    return this.sectoresService.findAll(division);
+  findAll(@Query('division') division?: string, @Query('fase') fase?: string) {
+    return this.sectoresService.findAll(division, fase);
   }
 
   @Get(':id')

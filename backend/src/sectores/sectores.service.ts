@@ -17,11 +17,11 @@ export class SectoresService {
     return this.sectoresRepository.save(sectore);
   }
 
-  findAll(division?: string) {
-    if (division) {
-      return this.sectoresRepository.find({ where: { division } });
-    }
-    return this.sectoresRepository.find();
+  findAll(division?: string, fase?: string) {
+    const where: any = {};
+    if (division) where.division = division;
+    if (fase) where.fase = fase;
+    return this.sectoresRepository.find({ where });
   }
 
   async findOne(id: number) {

@@ -22,7 +22,7 @@ export default function RootLayout({
       <body className={`${inter.className} min-h-full flex text-slate-900 bg-slate-100`}>
         <AuthProvider>
           <Sidebar />
-          <div className="flex-1 ml-64 flex flex-col min-h-screen">
+          <div className="flex-1 min-w-0 ml-64 flex flex-col min-h-screen">
             {children}
           </div>
         </AuthProvider>

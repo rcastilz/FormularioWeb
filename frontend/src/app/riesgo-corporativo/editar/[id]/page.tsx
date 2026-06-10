@@ -36,6 +36,11 @@ export default function EditarRiesgoCorporativoPage() {
 
   const [fases, setFases] = useState<any[]>([]);
   const [sectores, setSectores] = useState<any[]>([]);
+  const [divisionesDB, setDivisionesDB] = useState<any[]>([]);
+
+  useEffect(() => {
+    api.get('/divisiones').then(res => setDivisionesDB(res.data)).catch(console.error);
+  }, []);
 
   const [formData, setFormData] = useState({
     division: user.rol === 'Editor' ? user.division : '',
@@ -70,12 +75,19 @@ export default function EditarRiesgoCorporativoPage() {
     if (formData.division) {
       const query = `?division=${formData.division}`;
       api.get(`/fases${query}`).then(res => setFases(res.data)).catch(console.error);
-      api.get(`/sectores${query}`).then(res => setSectores(res.data)).catch(console.error);
     } else {
       setFases([]);
-      setSectores([]);
     }
   }, [formData.division]);
+
+  useEffect(() => {
+    if (formData.division && formData.fase) {
+      const query = `?division=${formData.division}&fase=${formData.fase}`;
+      api.get(`/sectores${query}`).then(res => setSectores(res.data)).catch(console.error);
+    } else {
+      setSectores([]);
+    }
+  }, [formData.division, formData.fase]);
 
 
 
@@ -134,17 +146,24 @@ export default function EditarRiesgoCorporativoPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
+    
     if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
       setFormData(prev => ({
         ...prev,
         [name]: checked,
+        // Reset dependent fields
         ...(name === 'alertado' && !checked ? { nivel_alerta: 'No Alertado' } : {}),
         ...(name === 'alertado' && checked && prev.nivel_alerta === 'No Alertado' ? { nivel_alerta: 'Verde' } : {}),
         ...(name === 'produjo_desprendimiento' && !checked ? { toneladas: '' } : {})
       }));
     } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
+      setFormData(prev => ({ 
+        ...prev, 
+        [name]: value,
+        ...(name === 'division' ? { fase: '', sector: '' } : {}),
+        ...(name === 'fase' ? { sector: '' } : {})
+      }));
     }
   };
 

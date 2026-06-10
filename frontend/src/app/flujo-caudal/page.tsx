@@ -9,6 +9,8 @@ export default function FlujoCaudalPage() {
   const { user } = useAuth();
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [divisionesDB, setDivisionesDB] = useState<any[]>([]);
+  const [sondasDB, setSondasDB] = useState<any[]>([]);
   
   const [selectedRecord, setSelectedRecord] = useState<any | null>(null);
   const [editingRecord, setEditingRecord] = useState<any | null>(null);
@@ -36,6 +38,8 @@ export default function FlujoCaudalPage() {
 
   useEffect(() => {
     fetchData();
+    api.get('/divisiones').then(res => setDivisionesDB(res.data)).catch(console.error);
+    api.get('/catalogo-sondas').then(res => setSondasDB(res.data)).catch(console.error);
   }, []);
 
   const fetchData = () => {
@@ -200,7 +204,10 @@ export default function FlujoCaudalPage() {
           </div>
           <div className="flex-1">
             <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Filtrar por División</label>
-            <input type="text" placeholder="Ej. Norte" value={filterDivision} onChange={e => setFilterDivision(e.target.value)} className="w-full p-2 border border-slate-200 rounded text-sm text-slate-700 outline-none focus:border-orange-500" />
+            <select value={filterDivision} onChange={e => setFilterDivision(e.target.value)} className="w-full p-2 border border-slate-200 rounded text-sm bg-white text-slate-700 outline-none focus:border-orange-500">
+              <option value="">Todas</option>
+              {divisionesDB.map(d => <option key={d.id} value={d.codigo}>{d.codigo}</option>)}
+            </select>
           </div>
           <div className="flex items-end">
             <button onClick={() => { setFilterFecha(''); setFilterPeriodo(''); setFilterDivision(''); }} className="p-2 border border-slate-200 text-slate-500 rounded text-sm hover:bg-slate-50 font-medium">Limpiar</button>
@@ -332,15 +339,17 @@ export default function FlujoCaudalPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1.5">División</label>
-                    <input 
-                      type="text" 
+                    <select 
                       name="division" 
                       value={formData.division} 
                       onChange={handleFormChange} 
                       required 
                       disabled={user.rol === 'Editor'}
-                      className="w-full p-2.5 rounded-full border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500 disabled:bg-slate-100 disabled:text-slate-500" 
-                    />
+                      className="w-full p-2.5 rounded-full border border-slate-200 text-sm outline-none bg-white text-slate-700 focus:ring-1 focus:ring-orange-500 disabled:bg-slate-100 disabled:text-slate-500" 
+                    >
+                      <option value="">Seleccione División...</option>
+                      {divisionesDB.map(d => <option key={d.id} value={d.codigo}>{d.codigo} - {d.nombre}</option>)}
+                    </select>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1.5">Fecha</label>
@@ -351,8 +360,19 @@ export default function FlujoCaudalPage() {
                     <input type="text" name="periodo" value={formData.periodo} onChange={handleFormChange} required placeholder="Ej. abril-2026" className="w-full p-2.5 rounded-full border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Sonda</label>
-                    <input type="text" name="sonda" value={formData.sonda} onChange={handleFormChange} required className="w-full p-2.5 rounded-full border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500" />
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Sondaje</label>
+                    <select 
+                      name="sonda" 
+                      value={formData.sonda} 
+                      onChange={handleFormChange} 
+                      required 
+                      className="w-full p-2.5 rounded-full border border-slate-200 text-sm outline-none bg-white text-slate-700 focus:ring-1 focus:ring-orange-500" 
+                    >
+                      <option value="">Seleccione Sondaje...</option>
+                      {sondasDB.filter(s => s.codigo_division === formData.division).map(s => (
+                        <option key={s.id} value={s.sondaje}>{s.sondaje} ({s.sonda})</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               </section>

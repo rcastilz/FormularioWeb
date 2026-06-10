@@ -17,11 +17,12 @@ export default function Sidebar() {
 
   return (
     <aside className="w-64 bg-slate-900 text-white h-screen flex flex-col fixed left-0 top-0">
-      <div className="p-6 flex items-center gap-3">
-        <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
-          <i className="ri-layout-masonry-fill text-xl"></i>
-        </div>
-        <h2 className="text-xl font-bold tracking-wider">PGRG</h2>
+      <div className="p-6 flex items-center justify-center">
+        <img 
+          src="/codelco-logo.png" 
+          alt="Codelco Logo" 
+          className="h-24 w-auto"
+        />
       </div>
       <nav className="flex-1 px-4 py-6 flex flex-col gap-2">
         <div className="text-xs font-semibold text-slate-400 mb-2 px-2">MENÚ PRINCIPAL</div>

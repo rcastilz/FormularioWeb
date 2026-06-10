@@ -9,6 +9,7 @@ export default function PozosPage() {
   const { user } = useAuth();
   const [data, setData] = useState<any[]>([]);
   const [catalogo, setCatalogo] = useState<any[]>([]);
+  const [divisionesDB, setDivisionesDB] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   
   const [selectedRecord, setSelectedRecord] = useState<any | null>(null);
@@ -39,6 +40,7 @@ export default function PozosPage() {
   useEffect(() => {
     fetchData();
     fetchCatalogo();
+    api.get('/divisiones').then(res => setDivisionesDB(res.data)).catch(console.error);
   }, []);
 
   const fetchData = () => {
@@ -177,7 +179,10 @@ export default function PozosPage() {
           </div>
           <div className="flex-1">
             <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Filtrar por División</label>
-            <input type="text" placeholder="Ej. Norte" value={filterDivision} onChange={e => setFilterDivision(e.target.value)} className="w-full p-2 border border-slate-200 rounded text-sm text-slate-700 outline-none focus:border-orange-500" />
+            <select value={filterDivision} onChange={e => setFilterDivision(e.target.value)} className="w-full p-2 border border-slate-200 rounded text-sm bg-white text-slate-700 outline-none focus:border-orange-500">
+              <option value="">Todas</option>
+              {divisionesDB.map(d => <option key={d.id} value={d.codigo}>{d.codigo}</option>)}
+            </select>
           </div>
           <div className="flex items-end">
             <button onClick={() => { setFilterFecha(''); setFilterPeriodo(''); setFilterDivision(''); }} className="p-2 border border-slate-200 text-slate-500 rounded text-sm hover:bg-slate-50 font-medium">Limpiar</button>
@@ -292,6 +297,20 @@ export default function PozosPage() {
                 <h2 className="text-base font-bold text-orange-500 mb-5 border-b border-orange-400 pb-2">1- Información General</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
                   <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">División</label>
+                    <select 
+                      name="division" 
+                      value={formData.division} 
+                      onChange={handleFormChange} 
+                      required 
+                      disabled={user.rol === 'Editor'}
+                      className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500 disabled:bg-slate-100 disabled:text-slate-500" 
+                    >
+                      <option value="">Seleccione División...</option>
+                      {divisionesDB.map(d => <option key={d.id} value={d.codigo}>{d.codigo} - {d.nombre}</option>)}
+                    </select>
+                  </div>
+                  <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1.5">Número Pozo</label>
                     <select 
                       name="numero_pozo" 
@@ -301,22 +320,10 @@ export default function PozosPage() {
                       className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500 appearance-none"
                     >
                       <option value="" disabled>Seleccione el pozo</option>
-                      {catalogo.map(p => (
+                      {catalogo.filter(p => p.codigo_division === formData.division).map(p => (
                         <option key={p.id} value={p.numero_pozo}>{p.numero_pozo}</option>
                       ))}
                     </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">División</label>
-                    <input 
-                      type="text" 
-                      name="division" 
-                      value={formData.division} 
-                      onChange={handleFormChange} 
-                      required 
-                      disabled={user.rol === 'Editor'}
-                      className="w-full px-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm outline-none text-slate-700 focus:ring-1 focus:ring-orange-500 disabled:bg-slate-100 disabled:text-slate-500" 
-                    />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1.5">Periodo</label>
@@ -355,8 +362,8 @@ export default function PozosPage() {
                         </tr>
                         <tr className="text-slate-600">
                           <td className="p-2 border-r border-slate-200">{currentPozoInfo.ubicacion}</td>
-                          <td className="p-2 border-r border-slate-200">{currentPozoInfo.profundidad_1}</td>
-                          <td className="p-2 border-slate-200">{currentPozoInfo.profundidad_2}</td>
+                          <td className="p-2 border-r border-slate-200">{currentPozoInfo.profundidad}</td>
+                          <td className="p-2 border-slate-200">{currentPozoInfo.profundidad_pvc}</td>
                         </tr>
                       </tbody>
                     </table>
