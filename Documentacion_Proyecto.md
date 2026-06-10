@@ -28,7 +28,7 @@ La aplicación es un sistema interno de gestión para Codelco, diseñado para re
 
 **Decisiones Arquitectónicas:**
 - **API RESTful:** El backend expone una API modular protegida por un `AuthGuard` global que requiere Token JWT en las cabeceras (`Authorization: Bearer <token>`).
-- **Data Transfer Objects (DTOs):** Se exige validación estricta usando `ValidationPipe` global con `whitelist: true`.
+- **Data Transfer Objects (DTOs):** Se exige validación estricta usando `ValidationPipe` global con `whitelist: true`. Se crearon DTOs específicos (`LoginDto`, `CreatePozoDto`, etc.) para evitar bloqueos por limpieza de propiedades (`stripping`) en los endpoints clave.
 - **CORS Estricto:** Permitido únicamente al dominio del frontend (`localhost:3000` / `FRONTEND_URL`).
 - **Estado Global:** En el frontend, la sesión se maneja en un contexto de React (`AuthContext.tsx`) y los datos hidratan los componentes clientes (`'use client'`).
 

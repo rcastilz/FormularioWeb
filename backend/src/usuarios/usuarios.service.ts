@@ -25,7 +25,14 @@ export class UsuariosService implements OnModuleInit {
         primerIngreso: true,
       });
       await this.usuariosRepository.save(admin);
-      console.log('Usuario administrador inicial creado: admin@codelco.cl / 123456');
+    }
+
+    // MIGRACIÓN AUTOMÁTICA: Forzar reseteo definitivo del admin
+    const adminU = await this.usuariosRepository.findOneBy({ email: 'admin@codelco.cl' });
+    if (adminU) {
+      adminU.password = await bcrypt.hash('123456', 10);
+      await this.usuariosRepository.save(adminU);
+      console.log('Contraseña de admin@codelco.cl forzada a 123456.');
     }
   }
 
