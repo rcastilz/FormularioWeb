@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthGuard } from './auth/auth.guard';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsuariosModule } from './usuarios/usuarios.module';
@@ -29,10 +31,16 @@ import { CatalogoSondasModule } from './catalogo-sondas/catalogo-sondas.module';
       password: process.env.DB_PASSWORD || 'password123',
       database: process.env.DB_NAME || 'formularioweb_db',
       autoLoadEntities: true,
-      synchronize: true, // Auto-create schema for development
+      synchronize: process.env.NODE_ENV !== 'production', // Auto-create schema ONLY for development
     }),
     UsuariosModule, FasesModule, SectoresModule, FlujoCaudalModule, PozosModule, RiesgoCorporativoModule, AuthModule, AiModule, WebhooksModule, CatalogoPozosModule, DivisionesModule, CatalogoSondasModule],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
+  ],
 })
 export class AppModule {}

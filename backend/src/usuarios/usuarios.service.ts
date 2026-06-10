@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -18,7 +19,7 @@ export class UsuariosService implements OnModuleInit {
       const admin = this.usuariosRepository.create({
         nombre: 'Admin General',
         email: 'admin@codelco.cl',
-        password: '123456',
+        password: await bcrypt.hash('123456', 10),
         rol: 'Administrador',
         division: 'CM',
         primerIngreso: true,
@@ -28,11 +29,12 @@ export class UsuariosService implements OnModuleInit {
     }
   }
 
-  create(createUsuarioDto: CreateUsuarioDto) {
+  async create(createUsuarioDto: CreateUsuarioDto) {
     const password = '123456';
+    const hashedPassword = await bcrypt.hash(password, 10);
     const usuario = this.usuariosRepository.create({
       ...createUsuarioDto,
-      password,
+      password: hashedPassword,
       primerIngreso: true,
     });
     console.log(`[N8N SIMULACIÓN] Enviando correo de creación a: ${usuario.email} con contraseña: ${password}`);
@@ -45,7 +47,7 @@ export class UsuariosService implements OnModuleInit {
 
   async changePassword(id: number, newPassword: string) {
     const usuario = await this.findOne(id);
-    usuario.password = newPassword;
+    usuario.password = await bcrypt.hash(newPassword, 10);
     usuario.primerIngreso = false;
     return this.usuariosRepository.save(usuario);
   }

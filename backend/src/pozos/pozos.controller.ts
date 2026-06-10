@@ -1,12 +1,13 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { PozosService } from './pozos.service';
+import { CreatePozoDto } from './dto/create-pozo.dto';
 
 @Controller('pozos')
 export class PozosController {
   constructor(private readonly service: PozosService) {}
 
   @Post()
-  create(@Body() createDto: any) {
+  create(@Body() createDto: CreatePozoDto) {
     return this.service.create(createDto);
   }
 
