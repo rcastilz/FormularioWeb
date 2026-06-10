@@ -14,6 +14,16 @@ export class CatalogoSondasService {
     return this.repo.find();
   }
 
+  create(data: any) {
+    const cs = this.repo.create(data as Partial<CatalogoSonda>);
+    return this.repo.save(cs);
+  }
+
+  async update(id: number, data: any) {
+    await this.repo.update(id, data);
+    return this.repo.findOne({ where: { id } });
+  }
+
   async remove(id: number) {
     await this.repo.delete(id);
   }

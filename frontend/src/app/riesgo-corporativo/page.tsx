@@ -4,6 +4,7 @@ import Navbar from "../../../components/Navbar";
 import { useEffect, useState } from "react";
 import api from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
+import { formatNumberString } from "../../utils/formatters";
 
 export default function RiesgoCorporativoPage() {
   const { user } = useAuth();
@@ -65,8 +66,12 @@ export default function RiesgoCorporativoPage() {
     if (filteredData.length === 0) return;
     const headers = Object.keys(filteredData[0]).filter(k => k !== 'id');
     const csvContent = [
-      headers.join(','),
-      ...filteredData.map(row => headers.map(header => `"${(row[header] || '').toString().replace(/"/g, '""')}"`).join(','))
+      headers.join(';'),
+      ...filteredData.map(row => headers.map(header => {
+        let val = row[header];
+        if (['vel_desplazamiento', 'tiempo_activacion', 'despl_acumulado', 'vel_real', 'coord_este', 'coord_norte', 'coord_cota', 'impacto_vol', 'impacto_alt', 'impacto_long', 'toneladas'].includes(header)) val = formatNumberString(val, true);
+        return `"${(val || '').toString().replace(/"/g, '""')}"`;
+      }).join(';'))
     ].join('\n');
     
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -181,19 +186,19 @@ export default function RiesgoCorporativoPage() {
                         {/* Estado Alerta */}
                         <td className="p-3 text-left whitespace-nowrap">{row.alertado ? 'Sí' : 'No'}</td>
                         <td className="p-3 whitespace-nowrap">{getNivelAlertaPill(row.nivel_alerta)}</td>
-                        <td className="p-3 whitespace-nowrap">{row.vel_desplazamiento ? Number(row.vel_desplazamiento).toFixed(1) : '0.0'}</td>
-                        <td className="p-3 whitespace-nowrap">{row.tiempo_activacion ? Number(row.tiempo_activacion).toFixed(1) : '0.0'}</td>
-                        <td className="p-3 whitespace-nowrap">{row.despl_acumulado ? Number(row.despl_acumulado).toFixed(1) : '0.0'}</td>
-                        <td className="p-3 whitespace-nowrap border-r border-slate-100">{row.vel_real ? Number(row.vel_real).toFixed(1) : '0.0'}</td>
+                        <td className="p-3 whitespace-nowrap">{formatNumberString(row.vel_desplazamiento, true)}</td>
+                        <td className="p-3 whitespace-nowrap">{formatNumberString(row.tiempo_activacion, true)}</td>
+                        <td className="p-3 whitespace-nowrap">{formatNumberString(row.despl_acumulado, true)}</td>
+                        <td className="p-3 whitespace-nowrap border-r border-slate-100">{formatNumberString(row.vel_real, true)}</td>
 
                         {/* Impacto */}
-                        <td className="p-3 whitespace-nowrap">{row.coord_este ? Number(row.coord_este).toFixed(2) : '0.00'}</td>
-                        <td className="p-3 whitespace-nowrap">{row.coord_norte ? Number(row.coord_norte).toFixed(2) : '0.00'}</td>
-                        <td className="p-3 whitespace-nowrap">{row.coord_cota ? Number(row.coord_cota).toFixed(2) : '0.00'}</td>
+                        <td className="p-3 whitespace-nowrap">{formatNumberString(row.coord_este, true)}</td>
+                        <td className="p-3 whitespace-nowrap">{formatNumberString(row.coord_norte, true)}</td>
+                        <td className="p-3 whitespace-nowrap">{formatNumberString(row.coord_cota, true)}</td>
                         <td className="p-3 text-left whitespace-nowrap">{row.ubicacion_geo || 'Sector A-1'}</td>
-                        <td className="p-3 whitespace-nowrap">{row.impacto_vol ? Number(row.impacto_vol).toFixed(1) : '0.0'}</td>
-                        <td className="p-3 whitespace-nowrap">{row.impacto_alt ? Number(row.impacto_alt).toFixed(1) : '0.0'}</td>
-                        <td className="p-3 whitespace-nowrap border-r border-slate-100">{row.impacto_long ? Number(row.impacto_long).toFixed(1) : '0.0'}</td>
+                        <td className="p-3 whitespace-nowrap">{formatNumberString(row.impacto_vol, true)}</td>
+                        <td className="p-3 whitespace-nowrap">{formatNumberString(row.impacto_alt, true)}</td>
+                        <td className="p-3 whitespace-nowrap border-r border-slate-100">{formatNumberString(row.impacto_long, true)}</td>
 
                         {/* Acciones */}
                         <td className="p-3 whitespace-nowrap flex items-center justify-center gap-1.5">
@@ -259,29 +264,29 @@ export default function RiesgoCorporativoPage() {
               <section>
                 <h3 className="text-base font-bold text-orange-500 mb-3 border-b-2 border-orange-200 pb-1">3- Coordenadas y Datos Físicos</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-lg">
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Este</span><span className="text-slate-800">{selectedRecord.coord_este}</span></div>
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Norte</span><span className="text-slate-800">{selectedRecord.coord_norte}</span></div>
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Cota Real</span><span className="text-slate-800">{selectedRecord.coord_cota}</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Este</span><span className="text-slate-800">{formatNumberString(selectedRecord.coord_este, true)}</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Norte</span><span className="text-slate-800">{formatNumberString(selectedRecord.coord_norte, true)}</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Cota Real</span><span className="text-slate-800">{formatNumberString(selectedRecord.coord_cota, true)}</span></div>
                   <div><span className="block text-slate-500 text-xs font-bold uppercase">Ubicación Geo</span><span className="text-slate-800">{selectedRecord.ubicacion_geo}</span></div>
                   
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Vel. Desplazamiento</span><span className="text-slate-800">{selectedRecord.vel_desplazamiento} cm/día</span></div>
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Vel. Real</span><span className="text-slate-800">{selectedRecord.vel_real} cm/día</span></div>
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Tiempo Activación</span><span className="text-slate-800">{selectedRecord.tiempo_activacion} hrs</span></div>
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Despl. Acumulado</span><span className="text-slate-800">{selectedRecord.despl_acumulado} mm</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Vel. Desplazamiento</span><span className="text-slate-800">{formatNumberString(selectedRecord.vel_desplazamiento, true)} cm/día</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Vel. Real</span><span className="text-slate-800">{formatNumberString(selectedRecord.vel_real, true)} cm/día</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Tiempo Activación</span><span className="text-slate-800">{formatNumberString(selectedRecord.tiempo_activacion, true)} hrs</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Despl. Acumulado</span><span className="text-slate-800">{formatNumberString(selectedRecord.despl_acumulado, true)} mm</span></div>
                 </div>
               </section>
 
               <section>
                 <h3 className="text-base font-bold text-orange-500 mb-3 border-b-2 border-orange-200 pb-1">4- Impacto y Consecuencias</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg">
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Volumen</span><span className="text-slate-800">{selectedRecord.impacto_vol} m³</span></div>
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Altura</span><span className="text-slate-800">{selectedRecord.impacto_alt} m</span></div>
-                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Longitud</span><span className="text-slate-800">{selectedRecord.impacto_long} m</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Volumen</span><span className="text-slate-800">{formatNumberString(selectedRecord.impacto_vol, true)} m³</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Altura</span><span className="text-slate-800">{formatNumberString(selectedRecord.impacto_alt, true)} m</span></div>
+                  <div><span className="block text-slate-500 text-xs font-bold uppercase">Longitud</span><span className="text-slate-800">{formatNumberString(selectedRecord.impacto_long, true)} m</span></div>
                   
                   <div className="md:col-span-3 mt-2 border-t border-slate-200 pt-2 flex gap-8">
                     <div><span className="block text-slate-500 text-xs font-bold uppercase">Desprendimiento</span><span className={`font-bold ${selectedRecord.produjo_desprendimiento ? 'text-red-600' : 'text-slate-800'}`}>{selectedRecord.produjo_desprendimiento ? 'SÍ' : 'NO'}</span></div>
                     {selectedRecord.produjo_desprendimiento && (
-                      <div><span className="block text-slate-500 text-xs font-bold uppercase">Toneladas</span><span className="text-red-600 font-bold">{selectedRecord.toneladas} t</span></div>
+                      <div><span className="block text-slate-500 text-xs font-bold uppercase">Toneladas</span><span className="text-red-600 font-bold">{formatNumberString(selectedRecord.toneladas, true)} t</span></div>
                     )}
                   </div>
                 </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import 'remixicon/fonts/remixicon.css';
-import Sidebar from "../../components/Sidebar";
+import ClientLayout from "../../components/ClientLayout";
 import { AuthProvider } from "../context/AuthContext";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -21,10 +21,9 @@ export default function RootLayout({
     <html lang="es" className="h-full bg-slate-100">
       <body className={`${inter.className} min-h-full flex text-slate-900 bg-slate-100`}>
         <AuthProvider>
-          <Sidebar />
-          <div className="flex-1 min-w-0 ml-64 flex flex-col min-h-screen">
+          <ClientLayout>
             {children}
-          </div>
+          </ClientLayout>
         </AuthProvider>
       </body>
     </html>

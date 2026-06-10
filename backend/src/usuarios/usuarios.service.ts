@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -6,19 +6,47 @@ import { Repository } from 'typeorm';
 import { Usuario } from './entities/usuario.entity';
 
 @Injectable()
-export class UsuariosService {
+export class UsuariosService implements OnModuleInit {
   constructor(
     @InjectRepository(Usuario)
     private usuariosRepository: Repository<Usuario>,
   ) {}
 
+  async onModuleInit() {
+    const adminExists = await this.usuariosRepository.findOneBy({ email: 'admin@codelco.cl' });
+    if (!adminExists) {
+      const admin = this.usuariosRepository.create({
+        nombre: 'Admin General',
+        email: 'admin@codelco.cl',
+        password: '123456',
+        rol: 'Administrador',
+        division: 'CM',
+        primerIngreso: true,
+      });
+      await this.usuariosRepository.save(admin);
+      console.log('Usuario administrador inicial creado: admin@codelco.cl / 123456');
+    }
+  }
+
   create(createUsuarioDto: CreateUsuarioDto) {
-    const password = Math.random().toString(36).slice(-8); // Generate 8 char password
+    const password = '123456';
     const usuario = this.usuariosRepository.create({
       ...createUsuarioDto,
       password,
+      primerIngreso: true,
     });
     console.log(`[N8N SIMULACIÓN] Enviando correo de creación a: ${usuario.email} con contraseña: ${password}`);
+    return this.usuariosRepository.save(usuario);
+  }
+
+  async findByEmail(email: string) {
+    return this.usuariosRepository.findOneBy({ email });
+  }
+
+  async changePassword(id: number, newPassword: string) {
+    const usuario = await this.findOne(id);
+    usuario.password = newPassword;
+    usuario.primerIngreso = false;
     return this.usuariosRepository.save(usuario);
   }
 

@@ -4,6 +4,7 @@ import Navbar from "../../../components/Navbar";
 import { useEffect, useState } from "react";
 import api from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
+import { formatNumberString } from "../../utils/formatters";
 
 export default function PozosPage() {
   const { user } = useAuth();
@@ -130,8 +131,12 @@ export default function PozosPage() {
     if (filteredData.length === 0) return;
     const headers = Object.keys(filteredData[0]).filter(k => k !== 'id');
     const csvContent = [
-      headers.join(','),
-      ...filteredData.map(row => headers.map(header => `"${(row[header] || '').toString().replace(/"/g, '""')}"`).join(','))
+      headers.join(';'),
+      ...filteredData.map(row => headers.map(header => {
+        let val = row[header];
+        if (['nivel', 'nivel_freat'].includes(header)) val = formatNumberString(val, true);
+        return `"${(val || '').toString().replace(/"/g, '""')}"`;
+      }).join(';'))
     ].join('\n');
     
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -218,8 +223,8 @@ export default function PozosPage() {
                         <td className="p-3 text-left border-r border-slate-100">{row.periodo}</td>
                         <td className="p-3 font-bold text-slate-900 border-r border-slate-100">{row.numero_pozo}</td>
                         <td className="p-3 border-r border-slate-100">{row.fecha ? new Date(row.fecha).toLocaleString() : ''}</td>
-                        <td className="p-3 border-r border-slate-100">{row.nivel}</td>
-                        <td className="p-3 border-r border-slate-100">{row.nivel_freat}</td>
+                        <td className="p-3 border-r border-slate-100">{formatNumberString(row.nivel, true)}</td>
+                        <td className="p-3 border-r border-slate-100">{formatNumberString(row.nivel_freat, true)}</td>
                         
                         <td className="p-3 whitespace-nowrap flex items-center justify-center gap-1.5">
                           <button onClick={() => setSelectedRecord(row)} className="w-6 h-6 flex items-center justify-center rounded border border-slate-300 text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors" title="Ver Detalles">
@@ -264,8 +269,8 @@ export default function PozosPage() {
                   <li><b>Periodo:</b> {selectedRecord.periodo}</li>
                   <li><b>N° Pozo:</b> {selectedRecord.numero_pozo}</li>
                   <li><b>Fecha:</b> {new Date(selectedRecord.fecha).toLocaleString()}</li>
-                  <li><b>Nivel:</b> {selectedRecord.nivel}</li>
-                  <li><b>Nivel Freat:</b> {selectedRecord.nivel_freat}</li>
+                  <li><b>Nivel:</b> {formatNumberString(selectedRecord.nivel, true)}</li>
+                  <li><b>Nivel Freat:</b> {formatNumberString(selectedRecord.nivel_freat, true)}</li>
                 </ul>
               </div>
             </div>

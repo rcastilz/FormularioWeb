@@ -1,10 +1,13 @@
 import Link from 'next/link';
+import Navbar from '../../components/Navbar';
 
 export default function Home() {
   return (
-    <main className="flex-1 p-8">
-      <header className="mb-8 border-b border-slate-200 pb-4">
-        <h1 className="text-3xl font-bold text-slate-900">Accesos Directos</h1>
+    <>
+      <Navbar title="Accesos Directos" />
+      <main className="flex-1 p-8">
+        <header className="mb-8 border-b border-slate-200 pb-4">
+          <h1 className="text-3xl font-bold text-slate-900">Accesos Directos</h1>
         <p className="text-slate-500 mt-1">Bienvenido al panel principal de gestión.</p>
       </header>
 
@@ -74,6 +77,7 @@ export default function Home() {
         </div>
 
       </div>
-    </main>
+      </main>
+    </>
   );
 }

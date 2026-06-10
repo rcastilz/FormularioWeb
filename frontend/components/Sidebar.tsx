@@ -6,7 +6,7 @@ import { useAuth } from '../src/context/AuthContext';
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const menuItems = [
     { name: 'Accesos Directos', icon: 'ri-home-4-line', path: '/' },
@@ -49,6 +49,16 @@ export default function Sidebar() {
             </Link>
           </>
         )}
+        
+        <div className="mt-auto pt-8">
+          <button 
+            onClick={logout}
+            className="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-all text-left"
+          >
+            <i className="ri-logout-circle-line text-lg"></i>
+            <span className="font-medium">Cerrar Sesión</span>
+          </button>
+        </div>
       </nav>
     </aside>
   );

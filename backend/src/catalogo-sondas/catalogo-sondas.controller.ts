@@ -10,9 +10,19 @@ export class CatalogoSondasController {
     return this.catalogoSondasService.findAll();
   }
 
+  @Post()
+  create(@Body() data: any) {
+    return this.catalogoSondasService.create(data);
+  }
+
   @Post('bulk')
   bulkInsert(@Body() data: any[]) {
     return this.catalogoSondasService.bulkInsert(data);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() data: any) {
+    return this.catalogoSondasService.update(+id, data);
   }
 
   @Delete(':id')

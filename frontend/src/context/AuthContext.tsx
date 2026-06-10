@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import api from '../lib/api';
 
 export type Rol = 'Administrador' | 'Editor' | 'Visualizador';
 export type Division = 'DCH' | 'DSAL' | 'DRT' | 'DET' | 'DAND' | 'DMH' | 'DVE' | 'DGM' | 'CM';
@@ -10,49 +11,69 @@ export interface User {
   nombre: string;
   rol: Rol;
   division: Division;
+  email: string;
+  primerIngreso?: boolean;
 }
 
-const mockUsers: User[] = [
-  { id: '1', nombre: 'Admin General', rol: 'Administrador', division: 'CM' },
-  { id: '2', nombre: 'Editor Chuqui', rol: 'Editor', division: 'DCH' },
-  { id: '3', nombre: 'Editor Salva', rol: 'Editor', division: 'DSAL' },
-  { id: '4', nombre: 'Visualizador Andina', rol: 'Visualizador', division: 'DAND' },
-];
-
 interface AuthContextType {
-  user: User;
-  switchUser: (id: string) => void;
-  mockUsers: User[];
+  user: User | null;
+  login: (email: string, pass: string) => Promise<boolean>;
+  logout: () => void;
+  updateUser: (updatedUser: User) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User>(mockUsers[0]);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Restaurar usuario desde localStorage si existe
-    const savedUser = localStorage.getItem('mockUser');
-    if (savedUser) {
+    // Restaurar usuario desde localStorage
+    const savedUser = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    if (savedUser && token) {
       try {
         const parsed = JSON.parse(savedUser);
-        const found = mockUsers.find(u => u.id === parsed.id);
-        if (found) setUser(found);
+        setUser(parsed);
       } catch (e) {}
     }
+    setLoading(false);
   }, []);
 
-  const switchUser = (id: string) => {
-    const newUser = mockUsers.find(u => u.id === id);
-    if (newUser) {
-      setUser(newUser);
-      localStorage.setItem('mockUser', JSON.stringify(newUser));
-      window.location.reload(); // Recargar para aplicar cambios en vistas
+  const login = async (email: string, pass: string) => {
+    try {
+      const response = await api.post('/auth/login', { email, password: pass });
+      if (response.data && response.data.access_token) {
+        const loggedUser = response.data.user;
+        setUser(loggedUser);
+        localStorage.setItem('user', JSON.stringify(loggedUser));
+        localStorage.setItem('token', response.data.access_token);
+        return true;
+      }
+    } catch (error) {
+      console.error('Error en login:', error);
     }
+    return false;
   };
 
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+  };
+
+  const updateUser = (updatedUser: User) => {
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+  };
+
+  if (loading) {
+    return <div className="h-screen w-screen bg-slate-50 flex items-center justify-center">Cargando...</div>;
+  }
+
   return (
-    <AuthContext.Provider value={{ user, switchUser, mockUsers }}>
+    <AuthContext.Provider value={{ user, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

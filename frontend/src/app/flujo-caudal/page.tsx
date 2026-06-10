@@ -4,6 +4,7 @@ import Navbar from "../../../components/Navbar";
 import { useEffect, useState } from "react";
 import api from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
+import { formatNumberString } from "../../utils/formatters";
 
 export default function FlujoCaudalPage() {
   const { user } = useAuth();
@@ -155,8 +156,12 @@ export default function FlujoCaudalPage() {
     if (filteredData.length === 0) return;
     const headers = Object.keys(filteredData[0]).filter(k => k !== 'id');
     const csvContent = [
-      headers.join(','),
-      ...filteredData.map(row => headers.map(header => `"${(row[header] || '').toString().replace(/"/g, '""')}"`).join(','))
+      headers.join(';'),
+      ...filteredData.map(row => headers.map(header => {
+        let val = row[header];
+        if (['litros', 'tiempo_minutos', 'medicion_l_min', 'dias', 'volumen_total_m3', 'acumulado_total_m3'].includes(header)) val = formatNumberString(val, true);
+        return `"${(val || '').toString().replace(/"/g, '""')}"`;
+      }).join(';'))
     ].join('\n');
     
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -247,12 +252,12 @@ export default function FlujoCaudalPage() {
                         <td className="p-3 text-left border-r border-slate-100">{row.fecha ? new Date(row.fecha).toISOString().split('T')[0] : ''}</td>
                         <td className="p-3 text-left border-r border-slate-100">{row.periodo}</td>
                         <td className="p-3 border-r border-slate-100">{row.sonda}</td>
-                        <td className="p-3 border-r border-slate-100">{row.litros}</td>
-                        <td className="p-3 border-r border-slate-100">{row.tiempo_minutos}</td>
-                        <td className="p-3 border-r border-slate-100 text-blue-600 font-bold">{row.medicion_l_min}</td>
-                        <td className="p-3 border-r border-slate-100">{row.dias}</td>
-                        <td className="p-3 border-r border-slate-100 text-orange-600 font-bold">{row.volumen_total_m3}</td>
-                        <td className="p-3 border-r border-slate-100 text-green-600 font-bold">{row.acumulado_total_m3}</td>
+                        <td className="p-3 border-r border-slate-100">{formatNumberString(row.litros, true)}</td>
+                        <td className="p-3 border-r border-slate-100">{formatNumberString(row.tiempo_minutos, true)}</td>
+                        <td className="p-3 border-r border-slate-100 text-blue-600 font-bold">{formatNumberString(row.medicion_l_min, true)}</td>
+                        <td className="p-3 border-r border-slate-100">{formatNumberString(row.dias, true)}</td>
+                        <td className="p-3 border-r border-slate-100 text-orange-600 font-bold">{formatNumberString(row.volumen_total_m3, true)}</td>
+                        <td className="p-3 border-r border-slate-100 text-green-600 font-bold">{formatNumberString(row.acumulado_total_m3, true)}</td>
                         
                         <td className="p-3 whitespace-nowrap flex items-center justify-center gap-1.5">
                           <button onClick={() => setSelectedRecord(row)} className="w-6 h-6 flex items-center justify-center rounded border border-slate-300 text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors" title="Ver Detalles">
@@ -299,15 +304,15 @@ export default function FlujoCaudalPage() {
                 
                 <div className="col-span-2 my-2 border-t border-slate-200"></div>
 
-                <div><span className="block text-slate-500 font-medium">Litros</span><span className="font-bold text-slate-800">{selectedRecord.litros}</span></div>
-                <div><span className="block text-slate-500 font-medium">Tiempo (minutos)</span><span className="font-bold text-slate-800">{selectedRecord.tiempo_minutos}</span></div>
-                <div><span className="block text-slate-500 font-medium">Medición (l/min)</span><span className="font-bold text-blue-600">{selectedRecord.medicion_l_min}</span></div>
-                <div><span className="block text-slate-500 font-medium">Días</span><span className="font-bold text-slate-800">{selectedRecord.dias}</span></div>
+                <div><span className="block text-slate-500 font-medium">Litros</span><span className="font-bold text-slate-800">{formatNumberString(selectedRecord.litros, true)}</span></div>
+                <div><span className="block text-slate-500 font-medium">Tiempo (minutos)</span><span className="font-bold text-slate-800">{formatNumberString(selectedRecord.tiempo_minutos, true)}</span></div>
+                <div><span className="block text-slate-500 font-medium">Medición (l/min)</span><span className="font-bold text-blue-600">{formatNumberString(selectedRecord.medicion_l_min, true)}</span></div>
+                <div><span className="block text-slate-500 font-medium">Días</span><span className="font-bold text-slate-800">{formatNumberString(selectedRecord.dias, true)}</span></div>
 
                 <div className="col-span-2 my-2 border-t border-slate-200"></div>
 
-                <div><span className="block text-slate-500 font-medium">Volumen Total (m3)</span><span className="font-bold text-orange-600">{selectedRecord.volumen_total_m3}</span></div>
-                <div><span className="block text-slate-500 font-medium">Acumulado total (m3)</span><span className="font-bold text-green-600">{selectedRecord.acumulado_total_m3}</span></div>
+                <div><span className="block text-slate-500 font-medium">Volumen Total (m3)</span><span className="font-bold text-orange-600">{formatNumberString(selectedRecord.volumen_total_m3, true)}</span></div>
+                <div><span className="block text-slate-500 font-medium">Acumulado total (m3)</span><span className="font-bold text-green-600">{formatNumberString(selectedRecord.acumulado_total_m3, true)}</span></div>
               </div>
             </div>
             
